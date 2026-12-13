@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Hardhat build output
+artifacts/
+cache/
+typechain-types/
+
+# Coverage
+coverage/
+
+# Deployments
+deployments/
+
+# Environment variables (never commit real secrets)
+.env

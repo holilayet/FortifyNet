@@ -1,74 +1,75 @@
-<!-- fallback_FortifyNet_20260701062235_90451 -->
+# FortifyNet
 
-# FortifyNet: Elevated FortifyNet: a cutting-edge, event-driven, distributed system providing intelligent, scalable, and ultra-high-availability platform Implementation
-> Advanced javascript solution leveraging modern architecture patterns and cutting-edge technology.
+A Solidity smart contract for storing hashed data records on-chain, built with [Hardhat](https://hardhat.org/) and [OpenZeppelin Contracts](https://docs.openzeppelin.com/contracts/) v5.
 
-Elevated FortifyNet: a cutting-edge, event-driven, distributed system providing intelligent, scalable, and ultra-high-availability platform.
+The `Fortifynet` contract lets anyone create tamper-evident records (the keccak256 hash of arbitrary data, plus creator and timestamp), look them up by ID, deactivate them, and create up to 100 records in a single batch. The owner can pause and unpause the contract; creation functions are reentrancy-guarded.
 
-FortifyNet is designed to provide developers and professionals with a robust, efficient, and scalable solution for their javascript development needs. This implementation focuses on performance, maintainability, and ease of use, incorporating industry best practices and modern software architecture patterns.
+## Contract
 
-The primary purpose of FortifyNet is to streamline development workflows and enhance productivity through innovative features and comprehensive functionality. Whether you're building enterprise applications, data processing pipelines, or interactive systems, FortifyNet provides the foundation you need for successful project implementation.
+`contracts/Fortifynet.sol` — `Fortifynet is Ownable, ReentrancyGuard, Pausable`
 
-FortifyNet's key benefits include:
+| Function | Description |
+| --- | --- |
+| `createRecord(bytes data)` | Store a new record, returns its `recordId` (reverts on empty data or duplicate ID) |
+| `getRecord(bytes32 recordId)` | Return a record's `dataHash`, `creator`, `timestamp` and `isActive` flag |
+| `deactivateRecord(bytes32 recordId)` | Deactivate a record — only its creator or the owner |
+| `batchCreateRecords(bytes[] dataArray)` | Create up to 100 records in one transaction (`MAX_BATCH_SIZE`) |
+| `pause()` / `unpause()` | Owner-only circuit breaker |
+| `getUserStats(address user)` | Number of operations performed by an address |
+| `totalOperations` / `userOperations` | Public counters |
 
-* **High-performance architecture**: Leveraging optimized algorithms and efficient data structures for maximum performance.
-* **Modern development patterns**: Implementing contemporary software engineering practices and design patterns.
-* **Comprehensive testing**: Extensive test coverage ensuring reliability and maintainability.
+Custom errors: `InvalidInput`, `RecordNotFound`, `RecordAlreadyExists`, `Unauthorized`.
 
-# Key Features
+## Requirements
 
-* **Modern ES6+ JavaScript features**: Advanced implementation with optimized performance and comprehensive error handling.
-* **Asynchronous programming patterns**: Advanced implementation with optimized performance and comprehensive error handling.
-* **Modular component architecture**: Advanced implementation with optimized performance and comprehensive error handling.
-* **Cross-browser compatibility**: Advanced implementation with optimized performance and comprehensive error handling.
-* **Responsive design principles**: Advanced implementation with optimized performance and comprehensive error handling.
+- Node.js 18+
+- npm
 
-# Technology Stack
+## Installation
 
-* **Javascript**: Primary development language providing performance, reliability, and extensive ecosystem support.
-* **Modern tooling**: Utilizing contemporary development tools and frameworks for enhanced productivity.
-* **Testing frameworks**: Comprehensive testing infrastructure ensuring code quality and reliability.
+```bash
+git clone https://github.com/holilayet/FortifyNet.git
+cd FortifyNet
+npm install
+```
 
-# Installation
+## Usage
 
-To install FortifyNet, follow these steps:
+```bash
+# Compile
+npx hardhat compile
 
-1. Clone the repository:
+# Run the tests
+npx hardhat test
 
+# Start a local node
+npx hardhat node
 
-2. Follow the installation instructions in the documentation for your specific environment.
+# Deploy to localhost / Sepolia / mainnet
+npm run deploy:local
+npm run deploy:sepolia
+npm run deploy:mainnet
+```
 
-# Configuration
+`scripts/deploy.js` deploys the contract and, on live networks, verifies it on Etherscan after 5 block confirmations.
 
-FortifyNet supports various configuration options to customize behavior and optimize performance for your specific use case. Configuration can be managed through environment variables, configuration files, or programmatic settings.
+## Configuration
 
-## # Configuration Options
+Copy `.env.example` to `.env` and fill in your values:
 
-The following configuration parameters are available:
+| Variable | Description |
+| --- | --- |
+| `PRIVATE_KEY` | Deployer private key (without the `0x` prefix) |
+| `SEPOLIA_RPC_URL` / `MAINNET_RPC_URL` | RPC endpoint for the target network |
+| `ETHERSCAN_API_KEY` | API key for contract verification |
+| `REPORT_GAS` | Set to `true` to enable the gas reporter |
 
-* **Verbose Mode**: Enable detailed logging for debugging purposes
-* **Output Format**: Customize the output format (JSON, CSV, XML)
-* **Performance Settings**: Adjust memory usage and processing threads
-* **Network Settings**: Configure timeout and retry policies
+Never commit a real `.env` file — it is ignored by `.gitignore`.
 
-# Contributing
+## Tests
 
-Contributions to FortifyNet are welcome and appreciated! We value community input and encourage developers to help improve this project.
+`test/Fortifynet.test.js` covers deployment, record creation (including rejecting empty data), batch creation, and access control (only the owner can pause). Run with `npx hardhat test`.
 
-## # How to Contribute
+## License
 
-1. Fork the FortifyNet repository.
-2. Create a new branch for your feature or fix.
-3. Implement your changes, ensuring they adhere to the project's coding standards and guidelines.
-4. Submit a pull request, providing a detailed description of your changes.
-
-## # Development Guidelines
-
-* Follow the existing code style and formatting conventions
-* Write comprehensive tests for new features
-* Update documentation when adding new functionality
-* Ensure all tests pass before submitting your pull request
-
-# License
-
-This project is licensed under the MIT License. See the [LICENSE](https://github.com/holilayet/FortifyNet/blob/main/LICENSE) file for details.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
